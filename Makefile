@@ -19,6 +19,9 @@ help:
 	@echo "  web      run web app"
 	@echo "  browse   open dataset browser"
 	@echo "  convert  generate all stroke images"
+	@echo "  synth    generate synthetic users (augment + font)"
+	@echo "  synth-aug generate augmentation-only user"
+	@echo "  synth-font generate font-outline-only user"
 	@echo "  clean    remove generated images"
 
 setup:
@@ -39,7 +42,16 @@ convert:
 	$(PY) convert2image.py --dataset dataset --output stroke --color_mode stroke
 	$(PY) convert2image.py --dataset dataset --output time   --color_mode time
 
+synth:
+	$(PY) synthesize_dataset.py --dataset dataset --textfile $(SYL) --mode hybrid --variants-per-line 3
+
+synth-aug:
+	$(PY) synthesize_dataset.py --dataset dataset --textfile $(SYL) --mode augment --variants-per-line 3
+
+synth-font:
+	$(PY) synthesize_dataset.py --dataset dataset --textfile $(SYL) --mode font --variants-per-line 3
+
 clean:
 	rm -rf single stroke time
 
-.PHONY: help setup desktop web browse images clean
+.PHONY: help setup desktop web browse images synth synth-aug synth-font clean

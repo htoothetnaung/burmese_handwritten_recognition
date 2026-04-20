@@ -1,3 +1,6 @@
 Pillow
 flask
 flask-cors
+PyQt5
+fonttools
+uharfbuzz
