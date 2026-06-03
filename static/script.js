@@ -3,10 +3,19 @@ let currentIndex = 0;
 let currentUser = null;
 let strokes = [];
 let currentStroke = null;
-let totalSaved = 0;
 let isDrawing = false;
+
 let saveCountForLine = 0;
-let SAVES_TO_ADVANCE = parseInt(localStorage.getItem('savesToAdvance') || '3', 10);
+
+let lineSaveCounts = {};
+let usersCache = [];
+let generatedUsers = new Set();
+let generatedOnlyFilter = localStorage.getItem("generatedOnlyFilter") === "1";
+
+let SAVES_TO_ADVANCE = parseInt(
+  localStorage.getItem("savesToAdvance") || "3",
+  10,
+);
 
 const canvas = document.getElementById("draw-canvas");
 const ctx = canvas.getContext("2d");
@@ -15,7 +24,7 @@ function resizeCanvas() {
   const wrap = document.getElementById("canvas-wrap");
   const dpr = window.devicePixelRatio || 1;
   const w = wrap.clientWidth - 32;
-  const h = wrap.clientHeight - 24;
+  const h = wrap.clientHeight - 16;
   canvas.width = w * dpr;
   canvas.height = h * dpr;
   canvas.style.width = w + "px";
@@ -23,7 +32,6 @@ function resizeCanvas() {
   ctx.scale(dpr, dpr);
   redraw();
 }
-
 window.addEventListener("resize", resizeCanvas);
 
 function getPos(e) {
@@ -38,25 +46,19 @@ function getPos(e) {
 
 function startDraw(e) {
   e.preventDefault();
-  const p = getPos(e);
-  currentStroke = [p];
+  currentStroke = [getPos(e)];
   isDrawing = true;
 }
-
 function moveDraw(e) {
   if (!isDrawing || !currentStroke) return;
   e.preventDefault();
-  const p = getPos(e);
-  currentStroke.push(p);
+  currentStroke.push(getPos(e));
   redraw();
 }
-
 function endDraw(e) {
   if (!isDrawing) return;
   e.preventDefault();
-  if (currentStroke && currentStroke.length > 1) {
-    strokes.push(currentStroke);
-  }
+  if (currentStroke && currentStroke.length > 1) strokes.push(currentStroke);
   currentStroke = null;
   isDrawing = false;
   updateStrokeCount();
@@ -74,44 +76,58 @@ function redraw() {
   const dpr = window.devicePixelRatio || 1;
   const w = canvas.width / dpr;
   const h = canvas.height / dpr;
+  const isLt = document.documentElement.classList.contains("light");
 
   ctx.clearRect(0, 0, w, h);
 
-  const isLight = document.documentElement.classList.contains('light');
-  ctx.strokeStyle = isLight ? "rgba(0,0,0,0.05)" : "rgba(255,255,255,0.03)";
+  ctx.strokeStyle = isLt ? "rgba(0,0,0,0.045)" : "rgba(255,255,255,0.025)";
   ctx.lineWidth = 1;
   const step = 30;
   for (let x = 0; x <= w; x += step) {
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, h);
+    ctx.stroke();
   }
   for (let y = 0; y <= h; y += step) {
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
   }
 
   if (strokes.length === 0 && !currentStroke) {
-    ctx.strokeStyle = isLight ? "rgba(0,0,0,0.1)" : "rgba(255,255,255,0.05)";
+    ctx.strokeStyle = isLt ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.04)";
     ctx.lineWidth = 1;
     ctx.setLineDash([4, 6]);
-    ctx.beginPath(); ctx.moveTo(w/2, h/2-20); ctx.lineTo(w/2, h/2+20); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(w/2-20, h/2); ctx.lineTo(w/2+20, h/2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(w / 2, h / 2 - 20);
+    ctx.lineTo(w / 2, h / 2 + 20);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(w / 2 - 20, h / 2);
+    ctx.lineTo(w / 2 + 20, h / 2);
+    ctx.stroke();
     ctx.setLineDash([]);
   }
 
-  ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || "#f5c518";
+  ctx.strokeStyle =
+    getComputedStyle(document.documentElement)
+      .getPropertyValue("--accent")
+      .trim() || "#1895FF";
   ctx.lineWidth = 2.5;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
-  const drawStroke = (s) => {
+  const drawS = (s) => {
     if (s.length < 2) return;
     ctx.beginPath();
     ctx.moveTo(s[0].x, s[0].y);
     for (let i = 1; i < s.length; i++) ctx.lineTo(s[i].x, s[i].y);
     ctx.stroke();
   };
-
-  strokes.forEach(drawStroke);
-  if (currentStroke) drawStroke(currentStroke);
+  strokes.forEach(drawS);
+  if (currentStroke) drawS(currentStroke);
 }
 
 function updateStrokeCount() {
@@ -126,7 +142,6 @@ function clearCanvas() {
   updateStrokeCount();
   redraw();
 }
-
 function undoStroke() {
   if (strokes.length > 0) {
     strokes.pop();
@@ -135,11 +150,81 @@ function undoStroke() {
   }
 }
 
+function getActualSaves(lineIndex) {
+  return lineSaveCounts[String(lineIndex)] || 0;
+}
+
+function savesNeededForLine(lineIndex) {
+  const done = getActualSaves(lineIndex);
+  return Math.max(0, SAVES_TO_ADVANCE - done);
+}
+
+function computeWeightedProgress() {
+  let earned = 0;
+  const n = lines.length;
+  for (let i = 0; i < n; i++) {
+    const actual = getActualSaves(i);
+    earned += Math.min(actual, SAVES_TO_ADVANCE);
+  }
+  return { earned, total: n * SAVES_TO_ADVANCE };
+}
+
+function updateProgressBar() {
+  const { earned, total } = computeWeightedProgress();
+  const pct = total ? (earned / total) * 100 : 0;
+  const pctStr = pct.toFixed(1) + "%";
+  document.getElementById("prog-fill").style.width = pct + "%";
+  document.getElementById("prog-label").textContent =
+    `${earned} / ${total} · ${pctStr}`;
+}
+
+function findFirstIncompleteLine() {
+  for (let i = 0; i < lines.length; i++) {
+    if (getActualSaves(i) < SAVES_TO_ADVANCE) return i;
+  }
+  return lines.length - 1;
+}
+
+function updateCharBadge() {
+  const badge = document.getElementById("char-progress-badge");
+
+  if (SAVES_TO_ADVANCE <= 1) {
+    badge.classList.add("hidden");
+    return;
+  }
+
+  const actual = getActualSaves(currentIndex);
+  const target = SAVES_TO_ADVANCE;
+
+  badge.textContent = `${actual} / ${target}`;
+  badge.classList.remove(
+    "hidden",
+    "badge-complete",
+    "badge-over",
+    "badge-progress",
+    "badge-none",
+  );
+
+  if (actual === 0) badge.classList.add("badge-none");
+  else if (actual === target) badge.classList.add("badge-complete");
+  else if (actual > target) badge.classList.add("badge-over");
+  else badge.classList.add("badge-progress");
+}
+
 function updateDisplay() {
   if (!lines.length) return;
-  document.getElementById("syllable-text").textContent = lines[currentIndex];
-  document.getElementById("line-counter").textContent =
-    `LINE ${currentIndex + 1} / ${lines.length}`;
+  const container = document.getElementById("syllable-text");
+  container.innerHTML = "";
+
+  const indexSpan = document.createElement("span");
+  indexSpan.className = "index";
+  indexSpan.textContent = currentIndex + 1 + ": ";
+
+  const textNode = document.createTextNode(lines[currentIndex]);
+
+  container.appendChild(indexSpan);
+  container.appendChild(textNode);
+  updateCharBadge();
 }
 
 function prevLine() {
@@ -149,7 +234,6 @@ function prevLine() {
     updateDisplay();
   }
 }
-
 function nextLine() {
   if (currentIndex < lines.length - 1) {
     currentIndex++;
@@ -158,18 +242,17 @@ function nextLine() {
   }
 }
 
-function updateProgress(saved) {
-  totalSaved = saved;
-  const pct = lines.length ? (saved / lines.length) * 100 : 0;
-  document.getElementById("prog-fill").style.width = pct + "%";
-  document.getElementById("prog-label").textContent = `${saved} / ${lines.length}`;
-}
-
 async function saveSample() {
-  if (!currentUser) { toast("Select a user first", true); return; }
-  if (strokes.length === 0) { toast("Draw something first", true); return; }
+  if (!currentUser) {
+    toast("Select a user first", true);
+    return;
+  }
+  if (strokes.length === 0) {
+    toast("Draw something first", true);
+    return;
+  }
 
-  const payload = { user: currentUser, index: currentIndex, strokes: strokes };
+  const payload = { user: currentUser, index: currentIndex, strokes };
 
   try {
     const r = await fetch("/api/save", {
@@ -178,58 +261,129 @@ async function saveSample() {
       body: JSON.stringify(payload),
     });
     const d = await r.json();
+
     if (d.ok) {
-      saveCountForLine++;
-      const remaining = SAVES_TO_ADVANCE - saveCountForLine;
+      lineSaveCounts[String(currentIndex)] =
+        (lineSaveCounts[String(currentIndex)] || 0) + 1;
+
+      const actual = getActualSaves(currentIndex);
+      const remaining = Math.max(0, SAVES_TO_ADVANCE - actual);
+
       if (remaining > 0) {
-        toast(`Saved → ${d.file}  (${saveCountForLine}/${SAVES_TO_ADVANCE})`);
+        toast(`Saved → ${d.file}  (${actual}/${SAVES_TO_ADVANCE})`);
       } else {
         toast(`Saved → ${d.file}  ✓ moving to next line`);
       }
-      updateProgress(d.progress);
+
+      updateProgressBar();
+      updateCharBadge();
       clearCanvas();
-      if (saveCountForLine >= SAVES_TO_ADVANCE) {
+
+      if (actual >= SAVES_TO_ADVANCE) {
         saveCountForLine = 0;
         if (currentIndex < lines.length - 1) {
-          setTimeout(() => { currentIndex++; updateDisplay(); }, 400);
+          setTimeout(() => {
+            currentIndex++;
+            saveCountForLine = 0;
+            updateDisplay();
+          }, 400);
         }
       }
     } else {
       toast(d.error || "Save failed", true);
     }
-  } catch (err) {
+  } catch {
     toast("Network error", true);
+  }
+}
+
+async function loadLineSaveCounts() {
+  if (!currentUser) {
+    lineSaveCounts = {};
+    return;
+  }
+  try {
+    const r = await fetch(
+      `/api/line_counts/${encodeURIComponent(currentUser)}`,
+    );
+    const d = await r.json();
+    lineSaveCounts = d.counts || {};
+  } catch {
+    lineSaveCounts = {};
   }
 }
 
 async function loadUsers() {
   const r = await fetch("/api/users");
   const d = await r.json();
-  const list = document.getElementById("user-list");
-  list.innerHTML = "";
-  d.users.forEach((u) => {
-    const pct = d.total ? Math.round((u.progress / d.total) * 100) : 0;
-    const el = document.createElement("div");
-    el.className = "user-item" + (u.name === currentUser ? " active" : "");
-    el.innerHTML = `
-      <div>
-        <div class="uname">${u.name}</div>
-        <div class="uprog">${u.progress}/${d.total} samples (${pct}%)</div>
-      </div>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-    `;
-    el.onclick = () => selectUser(u.name, u.progress);
-    list.appendChild(el);
+  usersCache = d.users || [];
+  refreshGeneratedUsers(usersCache);
+  return d;
+}
+
+function isGeneratedUserRecord(userRecord) {
+  if (!userRecord || !userRecord.name) return false;
+  const info = userRecord.info || {};
+  return (
+    userRecord.name.startsWith("auto_user_") ||
+    info.source === "generated" ||
+    info.education === "synthetic"
+  );
+}
+
+function isGeneratedUserName(name) {
+  if (!name) return false;
+  return generatedUsers.has(name) || name.startsWith("auto_user_");
+}
+
+function refreshGeneratedUsers(users) {
+  generatedUsers = new Set(
+    (users || []).filter(isGeneratedUserRecord).map((u) => u.name),
+  );
+}
+
+function renderSettingsUserSelect() {
+  const sel = document.getElementById("settings-user-sel");
+  if (!sel) return;
+
+  const previous = sel.value || currentUser || "";
+  const visibleUsers = generatedOnlyFilter
+    ? usersCache.filter(isGeneratedUserRecord)
+    : usersCache;
+
+  sel.innerHTML = '<option value="">— select user —</option>';
+
+  visibleUsers.forEach((u) => {
+    const o = document.createElement("option");
+    o.value = u.name;
+    o.textContent = `${isGeneratedUserRecord(u) ? "GEN • " : ""}${u.name}`;
+    if (u.name === previous) o.selected = true;
+    sel.appendChild(o);
   });
 }
 
-function selectUser(name, progress) {
+function updateGeneratedSummary() {
+  const el = document.getElementById("settings-generated-summary");
+  if (!el) return;
+
+  const generatedCount = generatedUsers.size;
+  const totalCount = usersCache.length;
+  const filterState = generatedOnlyFilter ? " (filtered)" : "";
+  el.textContent = `Generated users: ${generatedCount}/${totalCount}${filterState}`;
+}
+
+async function selectUser(name) {
   currentUser = name;
+  if (isGeneratedUserName(name)) generatedUsers.add(name);
   saveCountForLine = 0;
-  updateProgress(progress);
-  currentIndex = Math.min(progress, lines.length - 1);
+  await loadLineSaveCounts();
+
+  updateProgressBar();
+
+  currentIndex = findFirstIncompleteLine();
   updateDisplay();
   clearCanvas();
+
   closeOverlay("user-overlay");
   closeOverlay("settings-overlay");
   toast(`User: ${name} — line ${currentIndex + 1}`);
@@ -237,11 +391,14 @@ function selectUser(name, progress) {
 
 async function createUser() {
   const name = document.getElementById("f-name").value.trim();
-  const age  = document.getElementById("f-age").value.trim();
-  const sex  = document.getElementById("f-sex").value;
-  const edu  = document.getElementById("f-edu").value.trim();
+  const age = document.getElementById("f-age").value.trim();
+  const sex = document.getElementById("f-sex").value;
+  const edu = document.getElementById("f-edu").value.trim();
 
-  if (!name) { toast("Name required", true); return; }
+  if (!name) {
+    toast("Name required", true);
+    return;
+  }
 
   const r = await fetch("/api/users", {
     method: "POST",
@@ -251,35 +408,149 @@ async function createUser() {
   const d = await r.json();
   if (d.ok) {
     closeOverlay("newuser-overlay");
-    selectUser(d.name, 0);
-    ["f-name", "f-age", "f-edu"].forEach((id) => (document.getElementById(id).value = ""));
+    await selectUser(d.name);
+    ["f-name", "f-age", "f-edu"].forEach(
+      (id) => (document.getElementById(id).value = ""),
+    );
     document.getElementById("f-sex").value = "";
-    loadUsers();
     openSettings();
   } else {
     toast(d.error || "Error", true);
   }
 }
 
-function openUserSheet() {
-  loadUsers();
-  document.getElementById("user-overlay").classList.add("open");
-}
-
 function openNewUserSheet() {
   closeOverlay("user-overlay");
   document.getElementById("newuser-overlay").classList.add("open");
 }
-
 function openNewUserFromSettings() {
-  closeOverlay('settings-overlay');
-  document.getElementById('newuser-overlay').classList.add('open');
+  closeOverlay("settings-overlay");
+  document.getElementById("newuser-overlay").classList.add("open");
+}
+
+async function openSettings() {
+  document.getElementById("settings-sta").value = SAVES_TO_ADVANCE;
+
+  await loadUsers();
+  const generatedOnlyToggle = document.getElementById("settings-generated-only");
+  if (generatedOnlyToggle) {
+    generatedOnlyToggle.checked = generatedOnlyFilter;
+  }
+  renderSettingsUserSelect();
+  updateGeneratedSummary();
+
+  const total = lines.length || 0;
+  const inp = document.getElementById("nav-line-input");
+  inp.max = total;
+  inp.value = currentIndex + 1;
+  document.getElementById("nav-input-max").textContent = total;
+  document.getElementById("nav-preview-text").textContent =
+    lines[currentIndex] || "—";
+  document.getElementById("nav-input-label").textContent = "Line";
+  inp.style.color = "var(--accent)";
+
+  document.getElementById("settings-light-toggle").checked =
+    document.documentElement.classList.contains("light");
+
+  document.getElementById("settings-overlay").classList.add("open");
+}
+
+function onNavInput(val) {
+  const total = lines.length;
+  const n = parseInt(val);
+  const inp = document.getElementById("nav-line-input");
+  const lbl = document.getElementById("nav-input-label");
+  const prev = document.getElementById("nav-preview-text");
+
+  if (!val) {
+    inp.style.color = "var(--accent)";
+    lbl.textContent = "Line";
+    prev.textContent = "—";
+    return;
+  }
+
+  if (n >= 1 && n <= total) {
+    inp.style.color = "var(--accent)";
+    lbl.textContent = "Line";
+    prev.textContent = lines[n - 1] || "—";
+  } else {
+    inp.style.color = "#ef4444";
+    lbl.textContent = n > total ? "Too high" : "Invalid";
+    prev.textContent = "—";
+  }
+}
+
+function applySavesToAdvance(val) {
+  const n = parseInt(val, 10);
+  if (n >= 1 && n <= 20) {
+    SAVES_TO_ADVANCE = n;
+    localStorage.setItem("savesToAdvance", n);
+    updateProgressBar();
+    updateCharBadge();
+    toast(`Saves to advance: ${n}`);
+  }
+}
+function stepSTA(delta) {
+  const inp = document.getElementById("settings-sta");
+  const next = Math.min(
+    20,
+    Math.max(1, (parseInt(inp.value, 10) || SAVES_TO_ADVANCE) + delta),
+  );
+  inp.value = next;
+  applySavesToAdvance(next);
+}
+
+function toggleGeneratedOnly(enabled) {
+  generatedOnlyFilter = !!enabled;
+  localStorage.setItem("generatedOnlyFilter", generatedOnlyFilter ? "1" : "0");
+  renderSettingsUserSelect();
+  updateGeneratedSummary();
+}
+
+async function settingsSelectUser(name) {
+  if (!name) return;
+  await selectUser(name);
+}
+
+function settingsJumpLine() {
+  const val = parseInt(document.getElementById("nav-line-input").value, 10);
+  if (!isNaN(val) && val >= 1 && val <= lines.length) {
+    currentIndex = val - 1;
+    saveCountForLine = 0;
+    updateDisplay();
+    clearCanvas();
+    closeOverlay("settings-overlay");
+    toast(`Jumped to line ${val}`);
+  } else {
+    toast(`Enter 1 – ${lines.length}`, true);
+  }
+}
+
+function goToLatestLine() {
+  if (!currentUser) {
+    toast("Select a user first", true);
+    return;
+  }
+  currentIndex = findFirstIncompleteLine();
+  saveCountForLine = 0;
+  updateDisplay();
+  clearCanvas();
+  closeOverlay("settings-overlay");
+  toast(`Jumped to line ${currentIndex + 1}`);
+}
+
+function toggleTheme(isLight) {
+  document.documentElement.classList.toggle("light", isLight);
+  localStorage.setItem("theme", isLight ? "light" : "dark");
+  redraw();
+}
+if (localStorage.getItem("theme") === "light") {
+  document.documentElement.classList.add("light");
 }
 
 function closeOverlay(id) {
   document.getElementById(id).classList.remove("open");
 }
-
 function closeSheet(e, id) {
   if (e.target.id === id) closeOverlay(id);
 }
@@ -290,38 +561,68 @@ function toast(msg, isError = false) {
   el.textContent = msg;
   el.className = "show" + (isError ? " error" : "");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (el.className = ""), 2200);
+  toastTimer = setTimeout(() => (el.className = ""), 2400);
 }
 
 let galleryMode = "single";
-let galleryUser = null;
 const galleryCache = {};
 
-function galleryCacheKey(user, mode) { return `${user}|${mode}`; }
+function galleryCacheKey(user, mode) {
+  return `${user}|${mode}`;
+}
 
 async function openBrowser() {
   galleryMode = "single";
   document.querySelectorAll(".color-tab").forEach((b) => {
     b.classList.toggle("active", b.dataset.mode === "single");
   });
+
   document.getElementById("gallery-grid").innerHTML = "";
+  document.getElementById("gallery-grid").style.display = "";
+  document.getElementById("alllist-wrap").style.display = "none";
+  document.getElementById("alllist-wrap").classList.remove("visible");
   document.getElementById("gallery-status").textContent = "";
+
   const nameEl = document.getElementById("browser-user-name");
-  if (nameEl) nameEl.textContent = currentUser ? `· ${currentUser}` : "— no user selected —";
+  if (currentUser) {
+    const generatedTag = isGeneratedUserName(currentUser) ? " · GEN" : "";
+    nameEl.textContent = `· ${currentUser}${generatedTag}`;
+  } else {
+    nameEl.textContent = "— no user selected —";
+  }
+
   document.getElementById("browser-overlay").classList.add("open");
+
   if (currentUser) {
     browserLoadGallery();
   } else {
-    document.getElementById("gallery-status").textContent = "Select a user in Settings first.";
+    document.getElementById("gallery-status").textContent =
+      "Select a user in Settings first.";
   }
 }
 
 function switchGalleryTab(mode, btn) {
   if (mode === galleryMode) return;
   galleryMode = mode;
-  document.querySelectorAll(".color-tab").forEach((b) => b.classList.remove("active"));
+  document
+    .querySelectorAll(".color-tab")
+    .forEach((b) => b.classList.remove("active"));
   btn.classList.add("active");
-  browserLoadGallery();
+
+  const grid = document.getElementById("gallery-grid");
+  const allWrap = document.getElementById("alllist-wrap");
+
+  if (mode === "alllist") {
+    grid.style.display = "none";
+    allWrap.style.display = "flex";
+    allWrap.classList.add("visible");
+    renderAllList();
+  } else {
+    grid.style.display = "";
+    allWrap.style.display = "none";
+    allWrap.classList.remove("visible");
+    browserLoadGallery();
+  }
 }
 
 async function browserLoadGallery() {
@@ -329,15 +630,17 @@ async function browserLoadGallery() {
   const grid = document.getElementById("gallery-grid");
   const status = document.getElementById("gallery-status");
   grid.innerHTML = "";
-  if (!user) { status.textContent = ""; return; }
-  galleryUser = user;
+  if (!user) {
+    status.textContent = "";
+    return;
+  }
 
   const key = galleryCacheKey(user, galleryMode);
   const entry = galleryCache[key];
 
   if (entry && entry.items.length > 0) {
     entry.items.forEach((item) => grid.appendChild(item._card));
-    status.textContent = `${entry.items.length} sample${entry.items.length !== 1 ? "s" : ""} — ${galleryMode} mode (checking for new…)`;
+    status.textContent = `${entry.items.length} sample${entry.items.length !== 1 ? "s" : ""} — ${galleryMode} mode (checking…)`;
   } else {
     status.textContent = `Generating ${galleryMode} images…`;
   }
@@ -348,31 +651,38 @@ async function browserLoadGallery() {
   try {
     const r = await fetch(
       `/api/gallery/${encodeURIComponent(user)}/${galleryMode}`,
-      { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ known: knownTxts }) }
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ known: knownTxts }),
+      },
     );
     d = await r.json();
-  } catch (e) {
+  } catch {
     status.textContent = "Network error.";
     return;
   }
-  if (d.error) { status.textContent = d.error; return; }
+  if (d.error) {
+    status.textContent = d.error;
+    return;
+  }
 
-  const newItems = d.items;
   if (!galleryCache[key]) galleryCache[key] = { items: [] };
   const cacheEntry = galleryCache[key];
 
-  if (newItems.length > 0) {
-    newItems.forEach((item) => {
-      item._card = makeCard(item, user);
-      cacheEntry.items.push(item);
-      grid.appendChild(item._card);
-    });
-  } else if (cacheEntry.items.length === 0) {
-    grid.innerHTML = '<div style="color:var(--muted);font-size:12px;grid-column:1/-1;padding:8px">No samples yet.</div>';
+  d.items.forEach((item) => {
+    item._card = makeCard(item, user);
+    cacheEntry.items.push(item);
+    grid.appendChild(item._card);
+  });
+
+  if (cacheEntry.items.length === 0) {
+    grid.innerHTML =
+      '<div style="color:var(--muted);font-size:12px;grid-column:1/-1;padding:8px">No samples yet.</div>';
   }
 
   const total = cacheEntry.items.length;
-  status.textContent = `${total} sample${total !== 1 ? "s" : ""} — ${galleryMode} mode`;
+  status.textContent = `${total} sample${total !== 1 ? "s" : ""}`;
 }
 
 function makeCard(item, user) {
@@ -394,147 +704,134 @@ async function galleryDelete(user, fname, btn) {
   if (!confirm(`Delete ${fname} and all its images?`)) return;
   const r = await fetch(
     `/api/delete/${encodeURIComponent(user)}/${encodeURIComponent(fname)}`,
-    { method: "DELETE" }
+    { method: "DELETE" },
   );
   const d = await r.json();
   if (d.ok) {
     ["single", "stroke", "time"].forEach((mode) => {
       const key = galleryCacheKey(user, mode);
       if (galleryCache[key]) {
-        galleryCache[key].items = galleryCache[key].items.filter((i) => i.txt !== fname);
+        galleryCache[key].items = galleryCache[key].items.filter(
+          (i) => i.txt !== fname,
+        );
       }
     });
     btn.closest(".gallery-card").remove();
-    const remaining = document.querySelectorAll("#gallery-grid .gallery-card").length;
+
+    if (user === currentUser) {
+      if (d.lineCounts) {
+        Object.assign(lineSaveCounts, d.lineCounts);
+      } else if (typeof d.progress === "number") {
+        await loadLineSaveCounts();
+      }
+      updateProgressBar();
+      updateCharBadge();
+    }
+
+    const remaining = document.querySelectorAll(
+      "#gallery-grid .gallery-card",
+    ).length;
     document.getElementById("gallery-status").textContent =
       `${remaining} sample${remaining !== 1 ? "s" : ""} — ${galleryMode} mode`;
-    if (user === currentUser) updateProgress(d.progress);
     toast(`Deleted ${fname}`);
   } else {
     toast(d.error || "Delete failed", true);
   }
 }
 
-async function openSettings() {
-  document.getElementById('settings-sta').value = SAVES_TO_ADVANCE;
+let allListData = [];
 
-  const r = await fetch('/api/users');
-  const d = await r.json();
-  const sel = document.getElementById('settings-user-sel');
-  sel.innerHTML = '<option value="">— select user —</option>';
-  d.users.forEach(u => {
-    const o = document.createElement('option');
-    o.value = u.name;
-    o.textContent = u.name;
-    if (u.name === currentUser) o.selected = true;
-    sel.appendChild(o);
+function buildAllListData() {
+  allListData = lines.map((char, i) => {
+    const actual = getActualSaves(i);
+    const target = SAVES_TO_ADVANCE;
+    let statusClass, label;
+
+    if (actual === 0) {
+      statusClass = "prog-none";
+      label = `0 / ${target}`;
+    } else if (actual === target) {
+      statusClass = "prog-complete";
+      label = `${actual} / ${target}`;
+    } else if (actual > target) {
+      statusClass = "prog-over";
+      label = `${actual} / ${target}`;
+    } else {
+      statusClass = "prog-progress";
+      label = `${actual} / ${target}`;
+    }
+
+    return { index: i, char, actual, target, statusClass, label };
   });
-
-  const total = lines.length || 0;
-  const inp = document.getElementById('nav-line-input');
-  inp.max = total;
-  inp.value = currentIndex + 1;
-  document.getElementById('nav-input-max').textContent = total;
-  document.getElementById('nav-preview-text').textContent = lines[currentIndex] || '—';
-  document.getElementById('nav-input-label').textContent = 'Line';
-  inp.style.color = 'var(--accent)';
-
-  document.getElementById('settings-light-toggle').checked =
-    document.documentElement.classList.contains('light');
-
-  document.getElementById('settings-overlay').classList.add('open');
 }
 
-function onNavInput(val) {
-  const total = lines.length;
-  const n = parseInt(val);
-  const box = document.getElementById('nav-input-box');
-  const inp = document.getElementById('nav-line-input');
-  const lbl = document.getElementById('nav-input-label');
-  const prev = document.getElementById('nav-preview-text');
-
-  if (!val || val === '') {
-    inp.style.color = 'var(--accent)';
-    lbl.textContent = 'Line';
-    prev.textContent = '—';
+function renderAllList(filter = "") {
+  if (!currentUser) {
+    document.getElementById("alllist-container").innerHTML =
+      '<div style="color:var(--muted);font-size:12px;padding:8px">Select a user first.</div>';
     return;
   }
 
-  if (n >= 1 && n <= total) {
-    inp.style.color = 'var(--accent)';
-    lbl.textContent = 'Line';
-    prev.textContent = lines[n - 1] || '—';
-  } else {
-    inp.style.color = '#ef4444';
-    lbl.textContent = n > total ? 'Too high' : 'Invalid';
-    prev.textContent = '—';
+  buildAllListData();
+
+  const q = filter.trim().toLowerCase();
+  const data = q
+    ? allListData.filter(
+        (d) => d.char.includes(q) || String(d.index + 1).includes(q),
+      )
+    : allListData;
+
+  const container = document.getElementById("alllist-container");
+  container.innerHTML = "";
+
+  if (data.length === 0) {
+    container.innerHTML =
+      '<div style="color:var(--muted);font-size:12px;padding:8px">No results.</div>';
+    return;
   }
+
+  const BATCH = 200;
+  let offset = 0;
+
+  const renderBatch = () => {
+    const frag = document.createDocumentFragment();
+    const slice = data.slice(offset, offset + BATCH);
+    slice.forEach((d) => {
+      const row = document.createElement("div");
+      row.className = "alllist-row";
+      row.innerHTML = `
+        <span class="alllist-linenum">${d.index + 1}</span>
+        <span class="alllist-char">${d.char}</span>
+        <span class="alllist-prog ${d.statusClass}">${d.label}</span>
+      `;
+      row.addEventListener("click", () => {
+        currentIndex = d.index;
+        saveCountForLine = 0;
+        updateDisplay();
+        clearCanvas();
+        closeOverlay("browser-overlay");
+        toast(`Jumped to line ${d.index + 1}`);
+      });
+      frag.appendChild(row);
+    });
+    container.appendChild(frag);
+    offset += BATCH;
+    if (offset < data.length) requestAnimationFrame(renderBatch);
+  };
+  renderBatch();
 }
 
-function applySavesToAdvance(val) {
-  const n = parseInt(val, 10);
-  if (n >= 1 && n <= 20) {
-    SAVES_TO_ADVANCE = n;
-    localStorage.setItem('savesToAdvance', n);
-    toast(`Saves to advance: ${n}`);
-  }
-}
-
-function stepSTA(delta) {
-  const input = document.getElementById('settings-sta');
-  const current = parseInt(input.value, 10) || SAVES_TO_ADVANCE;
-  const next = Math.min(20, Math.max(1, current + delta));
-  input.value = next;
-  applySavesToAdvance(next);
-}
-
-function settingsSelectUser(name) {
-  if (!name) return;
-  fetch('/api/users').then(r => r.json()).then(d => {
-    const u = d.users.find(u => u.name === name);
-    if (u) selectUser(u.name, u.progress);
-  });
-}
-
-function settingsJumpLine() {
-  const val = parseInt(document.getElementById('nav-line-input').value, 10);
-  if (!isNaN(val) && val >= 1 && val <= lines.length) {
-    currentIndex = val - 1;
-    saveCountForLine = 0;
-    updateDisplay();
-    clearCanvas();
-    closeOverlay('settings-overlay');
-    toast(`Jumped to line ${val}`);
-  } else {
-    toast(`Enter 1 – ${lines.length}`, true);
-  }
-}
-
-function goToLatestLine() {
-  if (!currentUser) { toast('Select a user first', true); return; }
-  currentIndex = Math.min(totalSaved, lines.length - 1);
-  saveCountForLine = 0;
-  updateDisplay();
-  clearCanvas();
-  closeOverlay('settings-overlay');
-  toast(`Jumped to line ${currentIndex + 1}`);
-}
-
-function toggleTheme(isLight) {
-  document.documentElement.classList.toggle('light', isLight);
-  localStorage.setItem('theme', isLight ? 'light' : 'dark');
-}
-
-if (localStorage.getItem('theme') === 'light') {
-  document.documentElement.classList.add('light');
+function filterAllList(val) {
+  renderAllList(val);
 }
 
 async function init() {
   const r = await fetch("/api/lines");
   const d = await r.json();
   lines = d.lines;
+
   updateDisplay();
-  updateProgress(0);
+  updateProgressBar();
   resizeCanvas();
 }
 

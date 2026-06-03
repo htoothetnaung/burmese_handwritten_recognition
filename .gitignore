@@ -1,5 +1,44 @@
-/dataset
-/single
-/stroke
-/time
-/venv
+# Data and generated samples
+/dataset/
+/single/
+/stroke/
+/time/
+
+# Generated outputs and reports
+/kaggle_output/
+/report_render/
+/docs/
+*.docx
+*.pdf
+~$*
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Model/checkpoint files
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.pkl
+*.joblib
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs/temp
+*.log
+*.tmp
+*.bak

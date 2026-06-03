@@ -2,61 +2,29 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, user-scalable=no"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
     <title>Myanmar HW Collector</title>
-    <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+Myanmar&display=swap"
-      rel="stylesheet"
-    />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/static/style.css" />
   </head>
   <body>
     <div id="app">
+
       <header>
-        <div class="logo">Myanmar HW Collector</div>
-        <div style="display: flex; gap: 8px; align-items: center">
-          <div
-            class="user-badge"
-            onclick="openBrowser()"
-            title="Browse saved samples"
-          >
-            <svg
-              width="12"
-              height="12"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.5"
-              style="vertical-align: middle"
-            >
-              <rect x="3" y="3" width="7" height="7" />
-              <rect x="14" y="3" width="7" height="7" />
-              <rect x="3" y="14" width="7" height="7" />
-              <rect x="14" y="14" width="7" height="7" />
+        <div class="logo">
+          <span>Myanmar HW Collector</span>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" onclick="openBrowser()" title="Browse samples" aria-label="Browse">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+              <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
             </svg>
-            <span>Browse</span>
-          </div>
-          <button
-            class="settings-btn"
-            onclick="openSettings()"
-            title="Settings"
-            aria-label="Settings"
-          >
-            <svg
-              width="15"
-              height="15"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <circle cx="12" cy="12" r="3" />
-              <path
-                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
-              />
+          </button>
+          <button class="icon-btn" onclick="openSettings()" title="Settings" aria-label="Settings">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
             </svg>
           </button>
         </div>
@@ -64,8 +32,8 @@
 
       <div id="progress-wrap">
         <div class="prog-row">
-          <span>Progress</span>
-          <span id="prog-label">0 / 0</span>
+          <span class="prog-title">Progress</span>
+          <span id="prog-label" class="prog-nums">0 / 0</span>
         </div>
         <div class="prog-bar-bg">
           <div class="prog-bar-fill" id="prog-fill"></div>
@@ -73,8 +41,10 @@
       </div>
 
       <div id="syllable-box">
-        <div id="line-counter">LINE 1</div>
         <div id="syllable-text">—</div>
+        <div id="char-status-row">
+          <span id="char-progress-badge" class="char-badge hidden"></span>
+        </div>
       </div>
 
       <div id="canvas-wrap">
@@ -84,75 +54,23 @@
 
       <div id="controls">
         <button class="btn accent" onclick="prevLine()">
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.5"
-          >
-            <polyline points="15 18 9 12 15 6" />
-          </svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
           Prev
         </button>
         <button class="btn accent" onclick="nextLine()">
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.5"
-          >
-            <polyline points="9 18 15 12 9 6" />
-          </svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
           Next
         </button>
         <button class="btn" onclick="undoStroke()">
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.5"
-          >
-            <polyline points="9 14 4 9 9 4" />
-            <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
-          </svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
           Undo
         </button>
         <button class="btn danger" onclick="clearCanvas()">
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.5"
-          >
-            <polyline points="3 6 5 6 21 6" />
-            <path d="M19 6l-1 14H6L5 6" />
-            <path d="M10 11v6M14 11v6" />
-          </svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
           Clear
         </button>
         <button class="btn primary" onclick="saveSample()">
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.5"
-          >
-            <path
-              d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"
-            />
-            <polyline points="17 21 17 13 7 13 7 21" />
-            <polyline points="7 3 7 8 15 8" />
-          </svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
           Save
         </button>
       </div>
@@ -160,505 +78,132 @@
 
     <div id="toast"></div>
 
-    <!-- User list overlay -->
-    <div
-      class="overlay"
-      id="user-overlay"
-      onclick="closeSheet(event, 'user-overlay')"
-    >
+    <div class="overlay" id="newuser-overlay" onclick="closeSheet(event,'newuser-overlay')">
       <div class="sheet">
-        <h2>
-          Users
-          <span class="sheet-close" onclick="closeOverlay('user-overlay')"
-            >×</span
-          >
-        </h2>
-        <div id="user-list"></div>
-        <div class="sheet-btns">
-          <button class="btn accent" onclick="openNewUserSheet()">
-            + New User
-          </button>
-          <button class="btn" onclick="closeOverlay('user-overlay')">
-            Close
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- New user overlay -->
-    <div
-      class="overlay"
-      id="newuser-overlay"
-      onclick="closeSheet(event, 'newuser-overlay')"
-    >
-      <div class="sheet">
-        <h2>
-          New User
-          <span class="sheet-close" onclick="closeOverlay('newuser-overlay')"
-            >×</span
-          >
-        </h2>
-        <div class="form-group">
-          <label>Name</label>
-          <input type="text" id="f-name" placeholder="e.g. Kyaw Zin" />
-        </div>
-        <div class="form-group">
-          <label>Age</label>
-          <input
-            type="number"
-            id="f-age"
-            placeholder="e.g. 25"
-            inputmode="numeric"
-          />
-        </div>
+        <h2>New User <span class="sheet-close" onclick="closeOverlay('newuser-overlay')">×</span></h2>
+        <div class="form-group"><label>Name</label><input type="text" id="f-name" placeholder="e.g. Kyaw Zin"/></div>
+        <div class="form-group"><label>Age</label><input type="number" id="f-age" placeholder="e.g. 25" inputmode="numeric"/></div>
         <div class="form-group">
           <label>Sex</label>
-          <select id="f-sex">
-            <option value="">— select —</option>
-            <option>Male</option>
-            <option>Female</option>
-            <option>Other</option>
-          </select>
+          <select id="f-sex"><option value="">— select —</option><option>Male</option><option>Female</option><option>Other</option></select>
         </div>
-        <div class="form-group">
-          <label>Highest Education</label>
-          <input type="text" id="f-edu" placeholder="e.g. Bachelor" />
-        </div>
-        <div class="sheet-btns" style="margin-top: 16px">
+        <div class="form-group"><label>Highest Education</label><input type="text" id="f-edu" placeholder="e.g. Bachelor"/></div>
+        <div class="sheet-btns" style="margin-top:16px">
           <button class="btn primary" onclick="createUser()">Create</button>
-          <button class="btn" onclick="closeOverlay('newuser-overlay')">
-            Cancel
-          </button>
+          <button class="btn" onclick="closeOverlay('newuser-overlay')">Cancel</button>
         </div>
       </div>
     </div>
 
-    <!-- Gallery / Browser overlay -->
-    <div
-      class="overlay"
-      id="browser-overlay"
-      onclick="closeSheet(event, 'browser-overlay')"
-    >
+    <div class="overlay" id="browser-overlay" onclick="closeSheet(event,'browser-overlay')">
       <div class="sheet" id="browser-sheet">
         <h2>
-          Gallery
-          <span
-            id="browser-user-name"
-            style="
-              font-size: 11px;
-              color: var(--muted);
-              text-transform: none;
-              letter-spacing: 0;
-              font-weight: 400;
-              margin-left: 6px;
-            "
-            >—</span
-          >
-          <span class="sheet-close" onclick="closeOverlay('browser-overlay')"
-            >×</span
-          >
+          Browse
+          <span id="browser-user-name" class="sheet-subtitle">—</span>
+          <span class="sheet-close" onclick="closeOverlay('browser-overlay')">×</span>
         </h2>
+
         <div class="color-tabs">
-          <button
-            class="color-tab active"
-            data-mode="single"
-            onclick="switchGalleryTab('single', this)"
-          >
-            Single
-          </button>
-          <button
-            class="color-tab"
-            data-mode="stroke"
-            onclick="switchGalleryTab('stroke', this)"
-          >
-            Stroke
-          </button>
-          <button
-            class="color-tab"
-            data-mode="time"
-            onclick="switchGalleryTab('time', this)"
-          >
-            Time
-          </button>
+          <button class="color-tab active" data-mode="single"  onclick="switchGalleryTab('single',this)">Single</button>
+          <button class="color-tab"         data-mode="stroke"  onclick="switchGalleryTab('stroke',this)">Stroke</button>
+          <button class="color-tab"         data-mode="time"    onclick="switchGalleryTab('time',this)">Time</button>
+          <button class="color-tab"         data-mode="alllist" onclick="switchGalleryTab('alllist',this)">All List</button>
         </div>
-        <div
-          id="gallery-status"
-          style="
-            font-size: 10px;
-            color: var(--muted);
-            margin-bottom: 8px;
-            min-height: 14px;
-          "
-        ></div>
+
+        <div id="gallery-status" class="gallery-status-bar"></div>
+
         <div id="gallery-grid"></div>
+
+        <div id="alllist-wrap" style="display:none; flex:1; overflow:hidden; display:none; flex-direction:column;">
+          <div id="alllist-search-row">
+            <input id="alllist-search" type="search" placeholder="Filter characters or line #…" oninput="filterAllList(this.value)" />
+          </div>
+          <div id="alllist-container"></div>
+        </div>
       </div>
     </div>
 
-    <!-- Settings overlay -->
-    <div id="settings-overlay" onclick="closeSheet(event, 'settings-overlay')">
+    <div id="settings-overlay" onclick="closeSheet(event,'settings-overlay')">
       <div class="settings-dialog">
         <h2>
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <circle cx="12" cy="12" r="3" />
-            <path
-              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
-            />
-          </svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           Settings
-          <span
-            class="sheet-close"
-            style="margin-left: auto"
-            onclick="closeOverlay('settings-overlay')"
-            >×</span
-          >
+          <span class="sheet-close" style="margin-left:auto" onclick="closeOverlay('settings-overlay')">×</span>
         </h2>
 
-        <!-- User section -->
         <div class="settings-section">
-          <div style="margin-bottom: 4px">
-            <div class="settings-row">
-              <div>
-                <div class="settings-row-label">Active User</div>
-                <div class="settings-row-desc" style="margin-bottom: 8px">
-                  Affects collection canvas &amp; browse preview
-                </div>
-              </div>
-              <button
-                onclick="openNewUserFromSettings()"
-                style="
-                  margin-top: 8px;
-                  font-family: var(--mono);
-                  font-size: 11px;
-                  font-weight: 600;
-                  letter-spacing: 0.06em;
-                  text-transform: uppercase;
-                  padding: 9px 12px;
-                  border: 1.5px dashed var(--border);
-                  border-radius: var(--radius);
-                  background: none;
-                  color: var(--muted);
-                  cursor: pointer;
-                  display: flex;
-                  align-items: center;
-                  justify-content: center;
-                  gap: 7px;
-                  transition:
-                    border-color 0.2s,
-                    color 0.2s;
-                  -webkit-tap-highlight-color: transparent;
-                "
-                onmouseover="
-                  this.style.borderColor = 'var(--accent)';
-                  this.style.color = 'var(--accent)';
-                "
-                onmouseout="
-                  this.style.borderColor = 'var(--border)';
-                  this.style.color = 'var(--muted)';
-                "
-              >
-                <svg
-                  width="13"
-                  height="13"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                >
-                  <line x1="12" y1="5" x2="12" y2="19" />
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                </svg>
-                New User
-              </button>
+          <div class="settings-row" style="align-items:flex-start">
+            <div>
+              <div class="settings-row-label">Active User</div>
+              <div class="settings-row-desc">Affects collection canvas &amp; browse preview</div>
             </div>
-            <select
-              id="settings-user-sel"
-              onchange="settingsSelectUser(this.value)"
-              style="
-                width: 100%;
-                padding: 10px 12px;
-                background: var(--bg);
-                border: 1.5px solid var(--border);
-                border-radius: var(--radius);
-                color: var(--text);
-                font-family: var(--mono);
-                font-size: 13px;
-                font-weight: 600;
-                outline: none;
-                transition: border-color 0.2s;
-                cursor: pointer;
-              "
-            >
-              <option value="">— select user —</option>
-            </select>
+            <button class="new-user-btn" onclick="openNewUserFromSettings()">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              New
+            </button>
           </div>
+          <select id="settings-user-sel" onchange="settingsSelectUser(this.value)">
+            <option value="">— select user —</option>
+          </select>
+          <div class="generated-filter-row">
+            <div>
+              <div class="settings-row-label">Generated Only</div>
+              <div class="settings-row-desc">Filter user list for synthesized review users</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="settings-generated-only" onchange="toggleGeneratedOnly(this.checked)" />
+              <span class="toggle-track"></span>
+              <span class="toggle-thumb"></span>
+            </label>
+          </div>
+          <div id="settings-generated-summary" class="settings-row-desc generated-summary"></div>
         </div>
 
-        <!-- Saves to Advance section -->
         <div class="settings-section">
           <div class="settings-row">
             <div>
               <div class="settings-row-label">Saves to Advance</div>
-              <div class="settings-row-desc">
-                How many saves before moving to next line
-              </div>
+              <div class="settings-row-desc">How many saves before moving to next line</div>
             </div>
-            <div
-              style="
-                display: flex;
-                align-items: center;
-                gap: 0;
-                border: 1px solid var(--border);
-                border-radius: var(--radius);
-                overflow: hidden;
-                flex-shrink: 0;
-              "
-            >
-              <button
-                onclick="stepSTA(-1)"
-                style="
-                  font-family: var(--mono);
-                  font-size: 18px;
-                  font-weight: 600;
-                  width: 38px;
-                  height: 38px;
-                  border: none;
-                  background: var(--bg);
-                  color: var(--text);
-                  cursor: pointer;
-                  display: flex;
-                  align-items: center;
-                  justify-content: center;
-                  transition: background 0.15s;
-                  -webkit-tap-highlight-color: transparent;
-                "
-                onmousedown="this.style.background = 'var(--border)'"
-                onmouseup="this.style.background = 'var(--bg)'"
-                onmouseleave="this.style.background = 'var(--bg)'"
-              >
-                −
-              </button>
-              <div
-                style="
-                  width: 1px;
-                  height: 24px;
-                  background: var(--border);
-                  flex-shrink: 0;
-                "
-              ></div>
-              <input
-                type="number"
-                id="settings-sta"
-                min="1"
-                max="20"
-                value="3"
-                onchange="applySavesToAdvance(this.value)"
-                style="
-                  width: 48px;
-                  height: 38px;
-                  border: none;
-                  background: var(--bg);
-                  color: var(--text);
-                  font-family: var(--mono);
-                  font-size: 15px;
-                  font-weight: 600;
-                  text-align: center;
-                  outline: none;
-                  -moz-appearance: textfield;
-                "
-              />
-              <div
-                style="
-                  width: 1px;
-                  height: 24px;
-                  background: var(--border);
-                  flex-shrink: 0;
-                "
-              ></div>
-              <button
-                onclick="stepSTA(1)"
-                style="
-                  font-family: var(--mono);
-                  font-size: 18px;
-                  font-weight: 600;
-                  width: 38px;
-                  height: 38px;
-                  border: none;
-                  background: var(--bg);
-                  color: var(--text);
-                  cursor: pointer;
-                  display: flex;
-                  align-items: center;
-                  justify-content: center;
-                  transition: background 0.15s;
-                  -webkit-tap-highlight-color: transparent;
-                "
-                onmousedown="this.style.background = 'var(--border)'"
-                onmouseup="this.style.background = 'var(--bg)'"
-                onmouseleave="this.style.background = 'var(--bg)'"
-              >
-                +
-              </button>
+            <div class="stepper">
+              <button class="stepper-btn" onclick="stepSTA(-1)">−</button>
+              <input type="number" id="settings-sta" min="1" max="20" value="3" onchange="applySavesToAdvance(this.value)" />
+              <button class="stepper-btn" onclick="stepSTA(1)">+</button>
             </div>
           </div>
         </div>
 
-        <!-- Navigation section — input replacing slider -->
         <div class="settings-section">
-          <div
-            class="settings-row"
-            style="flex-direction: column; align-items: stretch; gap: 12px"
-          >
-            <div
-              style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px"
-            >
-              <!-- Line number input box -->
-              <div
-                id="nav-input-box"
-                style="
-                  background: var(--bg);
-                  border: 1.5px solid var(--border);
-                  border-radius: var(--radius);
-                  padding: 12px 14px;
-                  display: flex;
-                  flex-direction: column;
-                  align-items: center;
-                  justify-content: center;
-                  gap: 2px;
-                  cursor: text;
-                  transition: border-color 0.2s;
-                "
-                onclick="document.getElementById('nav-line-input').focus()"
-              >
-                <div
-                  style="
-                    font-size: 10px;
-                    color: var(--muted);
-                    letter-spacing: 0.1em;
-                    text-transform: uppercase;
-                  "
-                  id="nav-input-label"
-                >
-                  Line
-                </div>
-                <input
-                  id="nav-line-input"
-                  type="number"
-                  min="1"
-                  inputmode="numeric"
-                  placeholder="—"
-                  oninput="onNavInput(this.value)"
-                  style="
-                    background: none;
-                    border: none;
-                    outline: none;
-                    font-family: var(--mono);
-                    font-size: 28px;
-                    font-weight: 600;
-                    color: var(--accent);
-                    text-align: center;
-                    width: 100%;
-                    caret-color: var(--accent);
-                    -moz-appearance: textfield;
-                  "
-                />
-                <div style="font-size: 10px; color: var(--muted)">
-                  / <span id="nav-input-max">—</span>
-                </div>
-              </div>
-
-              <!-- Character preview box -->
-              <div
-                style="
-                  background: var(--bg);
-                  border: 1.5px solid var(--border);
-                  border-radius: var(--radius);
-                  padding: 12px 14px;
-                  display: flex;
-                  align-items: center;
-                  justify-content: center;
-                  min-height: 80px;
-                  overflow: hidden;
-                "
-              >
-                <span
-                  id="nav-preview-text"
-                  style="
-                    font-family: &quot;Noto Sans Myanmar&quot;, serif;
-                    font-size: 24px;
-                    color: var(--text);
-                    line-height: 1.4;
-                    text-align: center;
-                    word-break: break-all;
-                  "
-                  >—</span
-                >
-              </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+            <div class="nav-box" onclick="document.getElementById('nav-line-input').focus()">
+              <div class="nav-box-label" id="nav-input-label">Line</div>
+              <input id="nav-line-input" type="number" min="1" inputmode="numeric" placeholder="—" oninput="onNavInput(this.value)" />
+              <div class="nav-box-sub">/ <span id="nav-input-max">—</span></div>
             </div>
-
-            <!-- Action buttons -->
-            <div style="display: flex; gap: 8px">
-              <button
-                class="settings-action-btn"
-                onclick="settingsJumpLine()"
-                style="flex: 1; margin-bottom: 0; justify-content: center"
-              >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                >
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                  <polyline points="13 6 19 12 13 18" />
-                </svg>
-                Go to Line
-              </button>
-              <button
-                class="settings-action-btn accent-btn"
-                onclick="goToLatestLine()"
-                style="flex: 1; margin-bottom: 0; justify-content: center"
-              >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                >
-                  <polyline points="13 17 18 12 13 7" />
-                  <polyline points="6 17 11 12 6 7" />
-                </svg>
-                Latest
-              </button>
+            <div class="nav-box preview-box">
+              <span id="nav-preview-text" class="nav-preview-char">—</span>
             </div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="settings-action-btn" onclick="settingsJumpLine()" style="flex:1;justify-content:center">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
+              Go to Line
+            </button>
+            <button class="settings-action-btn accent-btn" onclick="goToLatestLine()" style="flex:1;justify-content:center">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg>
+              Latest
+            </button>
           </div>
         </div>
 
-        <!-- Appearance section -->
         <div class="settings-section">
           <div class="settings-row">
             <div>
               <div class="settings-row-label">Light Mode</div>
-              <div class="settings-row-desc">
-                Switch between dark and light theme
-              </div>
+              <div class="settings-row-desc">Switch between dark and light theme</div>
             </div>
             <label class="toggle">
-              <input
-                type="checkbox"
-                id="settings-light-toggle"
-                onchange="toggleTheme(this.checked)"
-              />
+              <input type="checkbox" id="settings-light-toggle" onchange="toggleTheme(this.checked)" />
               <span class="toggle-track"></span>
               <span class="toggle-thumb"></span>
             </label>
